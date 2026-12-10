@@ -19,6 +19,9 @@ import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Neon escribe en .env si existe y, en otro caso, en .env.local.
+# Las variables del proceso tienen prioridad sobre ambos archivos.
+load_dotenv(BASE_DIR / ".env.local")
 load_dotenv(BASE_DIR / ".env")
 
 
@@ -99,16 +102,24 @@ WSGI_APPLICATION = "config.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
-DATABASE_URL = os.getenv("DATABASE_URL")
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 
 if DATABASE_URL:
     DATABASES = {
         "default": dj_database_url.parse(
             DATABASE_URL,
-            conn_max_age=600,
-            ssl_require=not DEBUG,
+            conn_max_age=int(os.getenv("DATABASE_CONN_MAX_AGE", "300")),
+            conn_health_checks=True,
         )
     }
+    if DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql":
+        # El pooler de Neon usa transacciones; sus conexiones no conservan
+        # cursores de servidor entre transacciones.
+        DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
+        options = DATABASES["default"].setdefault("OPTIONS", {})
+        # Mantener sslmode=verify-full y otros parámetros que ya traiga la URL.
+        options.setdefault("sslmode", "require")
+        options.setdefault("connect_timeout", 15)
 else:
     DATABASES = {
         "default": {
