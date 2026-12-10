@@ -1,0 +1,15 @@
+{
+  "name": "applus-control-y-legalizacion",
+  "private": true,
+  "description": "Validación y preparación de la aplicación Django Applus y su configuración de Neon.",
+  "scripts": {
+    "build": "node scripts/build.cjs"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.18",
+    "@neon/env": "^2.1.21"
+  }
+}
