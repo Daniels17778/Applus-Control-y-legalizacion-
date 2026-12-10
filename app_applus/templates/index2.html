@@ -1,0 +1,801 @@
+{% load static %}
+
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>Applus+ | Control de anticipos</title>
+    <link rel="stylesheet" href="{% static 'css/style2.css' %}">
+
+</head>
+
+<body>
+    <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol><symbol id="icon-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6"/></symbol><symbol id="icon-folder" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M3 9h18"/></symbol><symbol id="icon-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></symbol><symbol id="icon-wallet" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 8V5a2 2 0 0 1 2-2h12M16 11h5v5h-5a2.5 2.5 0 0 1 0-5Z"/></symbol><symbol id="icon-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="icon-return" viewBox="0 0 24 24"><path d="M9 4 4 9l5 5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol><symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="icon-logout" viewBox="0 0 24 24"><path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M14 8l4 4-4 4M8 12h12"/></symbol></svg>
+    <div class="app">
+        <aside class="side" id="menuLateral">
+            <div class="brand-row">
+                <div class="brand"><b><span>A</span>pplus<span class="plus">+</span></b><small>CONTROL DE ANTICIPOS Y
+                        LEGALIZACIONES</small></div>
+                <button class="menutoggle" type="button" aria-label="Abrir menú" aria-expanded="false"
+                    aria-controls="menuLateral" onclick="toggleMenu(this)">☰</button>
+            </div>
+            <div class="mt">Principal</div>
+            <div class="nav">
+                <button class="active" data-page="resumen" aria-current="page" onclick="showPage('resumen',this)"><span
+                        class="ico"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg></span>Resumen general</button>
+                <button data-page="anticipos" onclick="showPage('anticipos',this)"><span
+                        class="ico"><svg class="icon" aria-hidden="true"><use href="#icon-receipt"></use></svg></span>Anticipos</button>
+            </div>
+            <div class="mt">Información</div>
+            <div class="nav">
+                <button data-page="archivos" onclick="showPage('archivos',this)"><span
+                        class="ico"><svg class="icon" aria-hidden="true"><use href="#icon-folder"></use></svg></span>Archivos</button>
+                <button data-page="avisos" onclick="showPage('avisos',this)"><span class="ico"><svg class="icon" aria-hidden="true"><use href="#icon-bell"></use></svg></span>Avisos</button>
+            </div>
+            <div class="user">
+                <div class="user-avatar" aria-hidden="true">{{ request.user.get_full_name|default:request.user.username|slice:":1" }}</div>
+                <div class="user-info"><b>{{ request.user.get_full_name|default:request.user.username }}</b><span>Control y seguimiento</span></div>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="logout" type="submit" aria-label="Cerrar sesión" title="Cerrar sesión"><svg class="icon" aria-hidden="true"><use href="#icon-logout"></use></svg></button>
+                </form>
+            </div>
+        </aside>
+
+        <main>
+            <div class="workspace-heading">
+                <div><strong>Control financiero</strong><span class="separator" aria-hidden="true">/</span>Gestión de anticipos</div>
+                <span class="workspace-mode">Registro manual</span>
+            </div>
+            <section id="resumen" class="page active">
+                <div class="top">
+                    <div>
+                        <h1>Resumen general</h1>
+                        <div class="sub">Control sencillo de anticipos, legalizaciones y valores reconocidos.</div>
+                    </div>
+                    <div class="actions"><button class="btn" onclick="showPage('anticipos')">Buscar
+                            anticipo</button><button class="btn primary" onclick="openModal('nuevo')">+ Registrar
+                            anticipo</button></div>
+                </div>
+
+                <div class="card period">
+                    <div class="field"><label for="year">Año</label><select class="select" id="year" onchange="updatePeriod()">
+                            <option>2026</option>
+                        </select></div>
+                    <div class="field"><label for="month">Mes</label><select class="select" id="month" onchange="updatePeriod()">
+                            <option value="all">Todos los meses</option>
+                            <option value="01">Enero</option>
+                            <option value="02">Febrero</option>
+                            <option value="03">Marzo</option>
+                            <option value="04">Abril</option>
+                            <option value="05">Mayo</option>
+                            <option value="06">Junio</option>
+                            <option value="07">Julio</option>
+                            <option value="08">Agosto</option>
+                            <option value="09">Septiembre</option>
+                            <option value="10">Octubre</option>
+                            <option value="11">Noviembre</option>
+                            <option value="12">Diciembre</option>
+                        </select></div><button class="btn" onclick="resetPeriod()">Limpiar</button>
+                    <div class="period-note" id="periodNote"></div>
+                </div>
+                <div class="kpis">
+                    <div class="card kpi"><div class="kpi-heading"><label>Total anticipado</label><span class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="#icon-wallet"></use></svg></span></div>
+                        <div id="k1" class="value">$0</div>
+                        <div class="hint">Dinero entregado</div>
+                    </div>
+                    <div class="card kpi"><div class="kpi-heading"><label>Presentado para legalizar</label><span class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="#icon-receipt"></use></svg></span></div>
+                        <div id="k2" class="value blue">$0</div>
+                        <div class="hint">Soportes presentados en SALT</div>
+                    </div>
+                    <div class="card kpi"><div class="kpi-heading"><label>Legalizado contablemente</label><span class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></span></div>
+                        <div id="k3" class="value green">$0</div>
+                        <div class="hint">Realmente reconocido</div>
+                    </div>
+                    <div class="card kpi"><div class="kpi-heading"><label>Devuelto / no reconocido</label><span class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="#icon-return"></use></svg></span></div>
+                        <div id="k4" class="value red">$0</div>
+                        <div class="hint">Requiere seguimiento</div>
+                    </div>
+                    <div class="card kpi"><div class="kpi-heading"><label>Pendiente por legalizar</label><span class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="#icon-clock"></use></svg></span></div>
+                        <div id="k5" class="value yellow">$0</div>
+                        <div class="hint">Saldo de anticipos</div>
+                    </div>
+                </div>
+                <div class="two">
+                    <div class="card panel">
+                        <div class="section-head">
+                            <h2>Resumen financiero</h2><button type="button" class="link" onclick="resetPeriod()">Ver acumulado</button>
+                        </div>
+                        <div class="finance">
+                            <div class="fhead"><span>Total anticipado</span><b id="f1">$0</b></div>
+                            <div class="barbg">
+                                <div class="bar" style="width:100%"></div>
+                            </div>
+                        </div>
+                        <div class="finance">
+                            <div class="fhead"><span>Presentado para legalización</span><b id="f2">$0</b></div>
+                            <div class="barbg">
+                                <div id="b2" class="bar"></div>
+                            </div>
+                        </div>
+                        <div class="finance">
+                            <div class="fhead"><span>Reconocido por contabilidad</span><b id="f3">$0</b></div>
+                            <div class="barbg">
+                                <div id="b3" class="bar"></div>
+                            </div>
+                        </div>
+                        <div class="finance">
+                            <div class="fhead"><span>Devuelto / no reconocido</span><b id="f4">$0</b></div>
+                            <div class="barbg">
+                                <div id="b4" class="bar"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card panel">
+                        <div class="section-head">
+                            <h2>Estado actual</h2><button type="button" class="link" onclick="showPage('anticipos')">Ver detalle</button>
+                        </div>
+                        <div id="estadoActual"></div>
+                    </div>
+                </div>
+                <div class="movements">
+                    <div class="section-head">
+                        <h2>Últimos movimientos</h2><button type="button" class="link" onclick="showPage('anticipos')">Ver todos</button>
+                    </div>
+                    <div class="card tablewrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Legalización</th>
+                                    <th>Fecha</th>
+                                    <th>Valor</th>
+                                    <th>Presentado</th>
+                                    <th>Reconocido</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="movTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="anticipos" class="page">
+                <div class="top">
+                    <div>
+                        <h1>Anticipos y legalizaciones</h1>
+                        <div class="sub">Cada legalización queda vinculada al código de su anticipo. Un solo lugar para
+                            ver todo el ciclo.</div>
+                    </div>
+                    <div class="actions"><button class="btn" onclick="openModal('legalizar')">+ Registrar
+                            legalización</button><button class="btn primary" onclick="openModal('nuevo')">+ Registrar
+                            anticipo</button></div>
+                </div>
+                <div class="card search"><b style="font-size:13px">Buscar un anticipo</b>
+                    <div class="sub">Encuentra registros por código de anticipo, legalización o responsable.</div>
+                    <div class="searchrow"><input id="antSearch" class="input"
+                            aria-label="Buscar por código o responsable" placeholder="Código de anticipo, legalización o responsable" oninput="renderAnticiposTable()"><button
+                            class="btn primary" onclick="renderAnticiposTable()">Buscar</button></div>
+                </div>
+                <div class="card tablewrap">
+                    <div class="filters">
+                        <div class="field"><label for="fDesde">Desde</label><input id="fDesde" class="input" type="date"
+                                onchange="renderAnticiposTable()"></div>
+                        <div class="field"><label for="fHasta">Hasta</label><input id="fHasta" class="input" type="date"
+                                onchange="renderAnticiposTable()"></div>
+                        <div class="field"><label for="fEstado">Estado</label><select id="fEstado" class="select"
+                                onchange="renderAnticiposTable()">
+                                <option value="">Todos los estados</option>
+                                <option value="pendiente">Pendiente</option>
+                                <option value="revision">En revisión SALT</option>
+                                <option value="parcial">Parcial</option>
+                                <option value="aprobada">Legalizado</option>
+                                <option value="rechazada">Rechazada</option>
+                            </select></div>
+                        <button class="btn"
+                            onclick="document.getElementById('fDesde').value='';document.getElementById('fHasta').value='';document.getElementById('fEstado').value='';document.getElementById('antSearch').value='';renderAnticiposTable()">Limpiar
+                            filtros</button>
+                    </div>
+                    <table id="antTable">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Legalización</th>
+                                <th>Fecha</th>
+                                <th>Responsable</th>
+                                <th>Valor</th>
+                                <th>Presentado</th>
+                                <th>Reconocido</th>
+                                <th>Saldo</th>
+                                <th>Estado</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="antTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="ficha" class="page">
+                <div class="top">
+                    <div>
+                        <h1 id="fCodigo">—</h1>
+                        <div class="sub" id="fConcepto">Ficha completa: anticipo, legalización, facturas, documentos,
+                            reclamos e historial.</div>
+                    </div><button class="btn" onclick="showPage('anticipos')">← Volver</button>
+                </div>
+                <div class="detail-grid" id="fDetailGrid"></div>
+                <div class="card panel">
+                    <div class="tabs"><button class="tab active" onclick="tab('ftres',this)">Resumen</button><button
+                            class="tab" onclick="tab('ffac',this)">Facturas</button><button class="tab"
+                            onclick="tab('farc',this)">Archivos</button><button class="tab"
+                            onclick="tab('fhis',this)">Historial</button><button class="tab"
+                            onclick="tab('frec',this)">Reclamos</button></div>
+                    <div id="ftres" class="tabcontent active"></div>
+                    <div id="ffac" class="tabcontent"></div>
+                    <div id="farc" class="tabcontent"></div>
+                    <div id="fhis" class="tabcontent"></div>
+                    <div id="frec" class="tabcontent"></div>
+                </div>
+            </section>
+
+            <section id="archivos" class="page">
+                <div class="top">
+                    <div>
+                        <h1>Archivos</h1>
+                        <div class="sub">Los Excel, PDF y correos quedan relacionados con su anticipo o legalización —
+                            no reemplazan SALT, son el respaldo del control.</div>
+                    </div><button class="btn primary" onclick="openModal('archivo')">+ Subir archivo</button>
+                </div>
+                <div class="card panel">
+                    <div class="section-head">
+                        <h2>Archivos recientes</h2>
+                    </div>
+                    <div class="files" id="archivosGrid"></div>
+                </div>
+            </section>
+
+            <section id="avisos" class="page">
+                <div class="top">
+                    <div>
+                        <h1>Avisos</h1>
+                        <div class="sub">Generados automáticamente a partir del estado de cada legalización.</div>
+                    </div>
+                </div>
+                <div class="card panel">
+                    <div class="tabs"><button class="tab active"
+                            onclick="tab('avNoti',this)">Notificaciones</button><button class="tab"
+                            onclick="tab('avHist',this)">Historial completo</button></div>
+                    <div id="avNoti" class="tabcontent active"></div>
+                    <div id="avHist" class="tabcontent">
+                        <div class="timeline" id="histGlobal"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="nuevo" class="modal" role="dialog" aria-modal="true" aria-labelledby="nuevoTitulo">
+        <div class="modalbox">
+            <div class="section-head">
+                <div>
+                    <h2 id="nuevoTitulo">Registrar anticipo</h2>
+                    <div class="sub">Escribe el código original del anticipo y completa los datos.</div>
+                </div><button class="close" type="button" aria-label="Cerrar" onclick="closeModal('nuevo')">×</button>
+            </div>
+            <div class="form">
+                <div><label for="naCodigo">Código del anticipo</label><input id="naCodigo"
+                        placeholder="Escribe el código del anticipo" maxlength="30" required></div>
+                <div><label for="naFecha">Fecha</label><input id="naFecha" type="date" required></div>
+                <div><label for="naResponsable">Responsable</label><select id="naResponsable"></select></div>
+                <div><label for="naValor">Valor</label><input id="naValor" type="number" min="0.01" step="0.01" placeholder="0.00" inputmode="decimal" required></div>
+                <div class="full"><label for="naConcepto">Concepto</label><textarea id="naConcepto" rows="3"
+                        placeholder="Motivo del anticipo"></textarea></div>
+                <div class="full"><label for="naProyecto">Proyecto (opcional)</label><input id="naProyecto" maxlength="120"></div>
+                <div class="full"><label for="naArchivo">Soporte (opcional)</label><input id="naArchivo" type="file"
+                        accept=".pdf,.xls,.xlsx,.csv,.eml,.msg,.png,.jpg,.jpeg"></div>
+            </div>
+            <div class="modal-actions"><button class="btn"
+                    onclick="closeModal('nuevo')">Cancelar</button> <button class="btn primary"
+                    id="naGuardar" onclick="guardarAnticipo()">Guardar anticipo</button></div>
+        </div>
+    </div>
+
+    <div id="legalizar" class="modal" role="dialog" aria-modal="true" aria-labelledby="legalizarTitulo">
+        <div class="modalbox">
+            <div class="section-head">
+                <div>
+                    <h2 id="legalizarTitulo">Registrar legalización</h2>
+                    <div class="sub">Se vincula directamente al código del anticipo.</div>
+                </div><button class="close" type="button" aria-label="Cerrar" onclick="closeModal('legalizar')">×</button>
+            </div>
+            <div class="form">
+                <div class="full"><label for="lgAnticipo">Anticipo relacionado</label><input id="lgAnticipo" list="anticiposDisponibles" maxlength="30" placeholder="Escribe o selecciona el código del anticipo" onchange="cargarLegalizacionManual()" required><datalist id="anticiposDisponibles"></datalist>
+                </div>
+                <div><label for="lgCodigo">Código de la legalización</label><input id="lgCodigo"
+                        placeholder="Escribe el código de legalización" maxlength="30" required></div>
+                <div><label for="lgFecha">Fecha presentado en SALT</label><input id="lgFecha" type="date" required></div>
+                <div><label for="lgPresentado">Valor presentado</label><input id="lgPresentado" type="number" min="0.01" step="0.01" placeholder="0.00"
+                        inputmode="decimal" required></div>
+                <div><label for="lgEstado">Resultado</label><select id="lgEstado" onchange="toggleLegFields()">
+                        <option value="revision">En espera de respuesta de SALT</option>
+                        <option value="aprobada">Aprobada (todo reconocido)</option>
+                        <option value="parcial">Aprobada parcialmente</option>
+                        <option value="rechazada">Rechazada</option>
+                    </select></div>
+                <div id="lgReconWrap" style="display:none"><label for="lgReconocido">Valor reconocido por
+                        contabilidad</label><input id="lgReconocido" type="number" min="0" step="0.01" placeholder="0.00" inputmode="decimal"></div>
+                <div id="lgResultadoWrap" style="display:none"><label for="lgFechaResultado">Fecha del resultado</label><input id="lgFechaResultado" type="date"></div>
+                <div id="lgMotivoWrap" class="full" style="display:none"><label for="lgMotivo">Motivo del valor
+                        devuelto</label><select id="lgMotivo">
+                        <option value="soporte">Factura no válida / soporte incompleto</option>
+                        <option value="cuenta">Cuenta bancaria inconsistente</option>
+                        <option value="concepto">Concepto no corresponde al anticipo</option>
+                        <option value="otro">Otro</option>
+                    </select></div>
+                <div class="formnote full">Escribe el código de la legalización y registra el resultado manualmente. Los cambios quedan guardados en el anticipo seleccionado.</div>
+            </div>
+            <div class="modal-actions"><button class="btn"
+                    onclick="closeModal('legalizar')">Cancelar</button> <button class="btn primary"
+                    id="lgGuardar" onclick="guardarLegalizacion()">Guardar legalización</button></div>
+        </div>
+    </div>
+
+    <div id="archivo" class="modal" role="dialog" aria-modal="true" aria-labelledby="archivoTitulo">
+        <div class="modalbox">
+            <div class="section-head">
+                <h2 id="archivoTitulo">Guardar archivo</h2><button class="close" type="button" aria-label="Cerrar"
+                    onclick="closeModal('archivo')">×</button>
+            </div>
+            <div class="form">
+                <div class="full"><label for="faAnticipo">Relacionado con (código de anticipo)</label><select
+                        id="faAnticipo"></select></div>
+                <div><label for="faTipo">Tipo</label><select id="faTipo">
+                        <option value="excel">Excel de legalización</option>
+                        <option value="pdf">PDF de facturas / recibos</option>
+                        <option value="correo">Correo</option>
+                        <option value="otro">Otro soporte</option>
+                    </select></div>
+                <div class="full"><label for="faArchivo">Archivo</label><input id="faArchivo" type="file"
+                        accept=".pdf,.xls,.xlsx,.csv,.eml,.msg,.png,.jpg,.jpeg"></div>
+            </div>
+            <div class="modal-actions"><button class="btn"
+                    onclick="closeModal('archivo')">Cancelar</button> <button class="btn primary"
+                    id="faGuardar" onclick="guardarArchivo()">Guardar archivo</button></div>
+        </div>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script>
+        let ANTICIPOS = [];
+        let USUARIOS = [];
+        let fichaActual = null;
+        const CSRF = document.querySelector('meta[name="csrf-token"]')?.content || '';
+
+        function cargarAnticipos() {
+            return fetch('{% url "api_anticipos" %}')
+                .then(leerJSON)
+                .then(data => { ANTICIPOS = data; fillPeriodos(); renderAll(); })
+                .catch(err => { toast(err.message); });
+        }
+        function cargarUsuarios() {
+            return fetch('{% url "api_usuarios" %}')
+                .then(leerJSON)
+                .then(data => { USUARIOS = data; fillResponsableSelect(); })
+                .catch(err => { toast(err.message); });
+        }
+        function fillResponsableSelect() {
+            const sel = document.getElementById('naResponsable');
+            sel.innerHTML = USUARIOS.map(u => `<option value="${u.id}">${esc(u.nombre)}</option>`).join('');
+        }
+        function primerError(data) {
+            if (!data) return '';
+            if (data.error) return data.error;
+            if (!data.errores) return '';
+            for (const campo in data.errores) {
+                const errores = data.errores[campo];
+                if (errores && errores.length) return errores[0].message || String(errores[0]);
+            }
+            return '';
+        }
+        function postForm(url, formData) {
+            return fetch(url, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': CSRF },
+                body: formData,
+            }).then(async r => {
+                let data = {};
+                try { data = await r.json(); } catch (e) { /* respuesta sin JSON */ }
+                if (r.redirected || !r.ok || data.ok !== true) {
+                    throw new Error(primerError(data) || ('Error ' + r.status));
+                }
+                return data;
+            });
+        }
+
+        /* ---------- utilidades ---------- */
+        const money = n => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 2 }).format(n || 0);
+        const hoyLocal = () => {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        };
+        function leerJSON(r) {
+            if (r.redirected || !r.ok || !r.headers.get('content-type')?.includes('application/json')) {
+                throw new Error('No se pudieron cargar los datos. Revisa tu sesión y vuelve a intentarlo.');
+            }
+            return r.json();
+        }
+        const fmtFecha = iso => { if (!iso) return '—'; const [y, m, d] = iso.split('-'); return d + '/' + m + '/' + y };
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const reconocido = a => a.legalizacion ? (a.legalizacion.reconocido || 0) : 0;
+        const presentado = a => a.legalizacion ? (a.legalizacion.presentado || 0) : 0;
+        const devuelto = a => a.legalizacion ? (a.legalizacion.devuelto || 0) : 0;
+        const saldo = a => a.valor - reconocido(a);
+
+        function estadoInfo(a) {
+            if (!a.legalizacion) return { text: 'Pendiente', cls: 'b', key: 'pendiente' };
+            const L = a.legalizacion;
+            if (L.estado === 'revision') return { text: 'En revisión SALT', cls: 'b', key: 'revision' };
+            if (L.estado === 'rechazada') return { text: 'Rechazada', cls: 'r', key: 'rechazada' };
+            if (L.estado === 'parcial') return { text: 'Parcial', cls: 'y', key: 'parcial' };
+            if (L.estado === 'aprobada') {
+                if (L.presentado < a.valor) return { text: 'Aprobada · saldo sin presentar', cls: 'y', key: 'aprobada' };
+                return { text: 'Legalizado', cls: 'g', key: 'aprobada' };
+            }
+            return { text: '—', cls: 'b', key: '' };
+        }
+
+        /* ---------- navegación ---------- */
+        function cerrarMenu() {
+            const side = document.getElementById('menuLateral');
+            side.classList.remove('open');
+            const btn = side.querySelector('.menutoggle');
+            if (btn) {
+                btn.setAttribute('aria-expanded', 'false');
+                btn.setAttribute('aria-label', 'Abrir menú');
+            }
+        }
+        function toggleMenu(btn) {
+            const abierto = document.getElementById('menuLateral').classList.toggle('open');
+            btn.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+            btn.setAttribute('aria-label', abierto ? 'Cerrar menú' : 'Abrir menú');
+        }
+        function showPage(id, btn) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav button').forEach(b => {
+                b.classList.remove('active');
+                b.removeAttribute('aria-current');
+            });
+            const activo = btn || document.querySelector(`.nav button[data-page="${id}"]`);
+            if (activo) {
+                activo.classList.add('active');
+                activo.setAttribute('aria-current', 'page');
+            }
+            cerrarMenu();
+            scrollTo(0, 0);
+        }
+        function tab(id, btn) { const wrap = btn.closest('.card'); wrap.querySelectorAll('.tabcontent').forEach(x => x.classList.remove('active')); wrap.querySelector('#' + id).classList.add('active'); wrap.querySelectorAll('.tab').forEach(x => x.classList.remove('active')); btn.classList.add('active') }
+        function openModal(id) {
+            if (id === 'nuevo' && !document.getElementById('naFecha').value) document.getElementById('naFecha').value = hoyLocal();
+            if (id === 'legalizar') fillLegalizarSelect();
+            if (id === 'archivo') fillArchivoSelect();
+            const modal = document.getElementById(id);
+            modal.classList.add('show');
+            const focusable = modal.querySelector('input:not([type="hidden"]), select, textarea')
+                || modal.querySelector('button');
+            if (focusable) setTimeout(() => focusable.focus(), 50);
+        }
+        function closeModal(id) { document.getElementById(id).classList.remove('show') }
+        function toast(t) { let x = document.getElementById('toast'); x.textContent = t; x.style.display = 'block'; clearTimeout(window._toastT); window._toastT = setTimeout(() => x.style.display = 'none', 3200) }
+        function setBusy(id, busy) {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+            btn.disabled = busy;
+            btn.setAttribute('aria-busy', busy ? 'true' : 'false');
+            if (busy) {
+                btn.dataset.texto = btn.textContent;
+                btn.textContent = 'Guardando…';
+            } else if (btn.dataset.texto) {
+                btn.textContent = btn.dataset.texto;
+                delete btn.dataset.texto;
+            }
+        }
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape') return;
+            const modal = document.querySelector('.modal.show');
+            if (modal) closeModal(modal.id);
+        });
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', e => { if (e.target === modal) closeModal(modal.id); });
+        });
+        document.addEventListener('click', e => {
+            const side = document.getElementById('menuLateral');
+            if (window.matchMedia('(max-width: 820px)').matches && side.classList.contains('open') && !side.contains(e.target)) {
+                cerrarMenu();
+            }
+        });
+        function openLegalizacionPara(codigo) { closeModal('legalizar'); openModal('legalizar'); document.getElementById('lgAnticipo').value = codigo; cargarLegalizacionManual(); }
+        function abrirArchivo(url, nombre) { if (url) { window.open(url, '_blank', 'noopener'); } else { toast('El archivo no tiene una descarga disponible') } }
+
+        /* ---------- resumen ---------- */
+        function updatePeriod() {
+            const y = document.getElementById('year').value, m = document.getElementById('month').value;
+            let list = ANTICIPOS.filter(a => a.fecha.startsWith(y) && (m === 'all' || a.fecha.slice(5, 7) === m));
+            document.getElementById('periodNote').textContent = 'Mostrando ' + (m === 'all' ? 'todo ' + y : document.querySelector('#month option:checked').textContent.toLowerCase() + ' de ' + y) + ' · ' + list.length + ' anticipo(s)';
+            const tot = list.reduce((s, a) => s + a.valor, 0), pres = list.reduce((s, a) => s + presentado(a), 0), rec = list.reduce((s, a) => s + reconocido(a), 0), dev = list.reduce((s, a) => s + devuelto(a), 0), pend = tot - rec;
+            k1.textContent = money(tot); k2.textContent = money(pres); k3.textContent = money(rec); k4.textContent = money(dev); k5.textContent = money(Math.max(0, pend));
+            f1.textContent = money(tot); f2.textContent = money(pres); f3.textContent = money(rec); f4.textContent = money(dev);
+            b2.style.width = (tot ? pres / tot * 100 : 0) + '%'; b3.style.width = (tot ? rec / tot * 100 : 0) + '%'; b4.style.width = (tot ? dev / tot * 100 : 0) + '%';
+
+            const pendientes = list.filter(a => !a.legalizacion).length;
+            const revision = list.filter(a => a.legalizacion && a.legalizacion.estado === 'revision').length;
+            const cerradas = list.filter(a => a.legalizacion && a.legalizacion.estado === 'aprobada' && a.legalizacion.presentado === a.valor).length;
+            const devueltas = list.filter(a => a.legalizacion && devuelto(a) > 0).length;
+            document.getElementById('estadoActual').innerHTML = `
+ <div class="notice"><i class="dot b"></i><div><strong>${pendientes} sin legalización presentada</strong><p>Aún no se sube nada a SALT.</p></div></div>
+ <div class="notice"><i class="dot b"></i><div><strong>${revision} en espera de respuesta</strong><p>Ya fueron cargadas en SALT.</p></div></div>
+ <div class="notice"><i class="dot g"></i><div><strong>${cerradas} legalizaciones cerradas</strong><p>Sin saldo pendiente.</p></div></div>
+ <div class="notice"><i class="dot r"></i><div><strong>${devueltas} con valores devueltos</strong><p>Requieren seguimiento o reclamo.</p></div></div>`;
+
+            const recientes = [...list].sort((x, y) => y.fecha.localeCompare(x.fecha)).slice(0, 5);
+            document.getElementById('movTable').innerHTML = recientes.map(a => {
+                const e = estadoInfo(a);
+                return `<tr><td><b>${esc(a.codigo)}</b></td><td>${a.legalizacion ? esc(a.legalizacion.codigo) : '—'}</td><td>${fmtFecha(a.fecha)}</td><td>${money(a.valor)}</td><td>${money(presentado(a))}</td><td>${money(reconocido(a))}</td><td><span class="badge ${e.cls}">${e.text}</span></td></tr>`;
+            }).join('') || `<tr><td colspan="7" class="empty">Sin movimientos en el período.</td></tr>`;
+        }
+        function fillPeriodos() {
+            const select = document.getElementById('year');
+            const actual = select.value;
+            const years = [...new Set([String(new Date().getFullYear()), ...ANTICIPOS.map(a => a.fecha.slice(0, 4))])].sort().reverse();
+            select.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+            if (years.includes(actual)) select.value = actual;
+        }
+        function resetPeriod() { document.getElementById('year').value = String(new Date().getFullYear()); document.getElementById('month').value = 'all'; updatePeriod(); }
+
+
+        /* ---------- anticipos (tabla unificada) ---------- */
+        function renderAnticiposTable() {
+            const q = (document.getElementById('antSearch').value || '').toLowerCase();
+            const desde = document.getElementById('fDesde').value, hasta = document.getElementById('fHasta').value, estadoF = document.getElementById('fEstado').value;
+            let list = ANTICIPOS.filter(a => {
+                const texto = (a.codigo + ' ' + a.responsable + ' ' + (a.legalizacion ? a.legalizacion.codigo : '')).toLowerCase();
+                if (q && !texto.includes(q)) return false;
+                if (desde && a.fecha < desde) return false;
+                if (hasta && a.fecha > hasta) return false;
+                if (estadoF && estadoInfo(a).key !== estadoF) return false;
+                return true;
+            }).sort((x, y) => y.fecha.localeCompare(x.fecha));
+            document.getElementById('antTableBody').innerHTML = list.map(a => {
+                const e = estadoInfo(a);
+                return `<tr><td><b>${esc(a.codigo)}</b></td><td>${a.legalizacion ? esc(a.legalizacion.codigo) : '<span class="pill">sin legalizar</span>'}</td><td>${fmtFecha(a.fecha)}</td><td>${esc(a.responsable)}</td><td>${money(a.valor)}</td><td>${money(presentado(a))}</td><td class="green">${money(reconocido(a))}</td><td class="yellow">${money(saldo(a))}</td><td><span class="badge ${e.cls}">${e.text}</span></td><td><button class="btn" data-codigo="${esc(a.codigo)}" onclick="renderFicha(this.dataset.codigo)">Ver ficha</button></td></tr>`;
+            }).join('') || `<tr><td colspan="10" class="empty">No hay anticipos que coincidan con los filtros.</td></tr>`;
+        }
+
+        /* ---------- ficha ---------- */
+        function renderFicha(codigo) {
+            const a = ANTICIPOS.find(x => x.codigo === codigo); if (!a) return;
+            fichaActual = codigo;
+            document.getElementById('fCodigo').textContent = a.codigo;
+            document.getElementById('fConcepto').textContent = a.concepto + ' — Responsable: ' + a.responsable;
+            const L = a.legalizacion, e = estadoInfo(a);
+            document.getElementById('fDetailGrid').innerHTML = `
+ <div class="detail"><small>Fecha</small><b>${fmtFecha(a.fecha)}</b></div>
+ <div class="detail"><small>Responsable</small><b>${esc(a.responsable)}</b></div>
+ <div class="detail"><small>Anticipo</small><b>${money(a.valor)}</b></div>
+ <div class="detail"><small>Presentado</small><b>${money(presentado(a))}</b></div>
+ <div class="detail"><small>Reconocido</small><b class="green">${money(reconocido(a))}</b></div>
+ <div class="detail"><small>Saldo</small><b class="yellow">${money(saldo(a))}</b></div>`;
+
+            document.getElementById('ftres').innerHTML = `<div class="two" style="margin:0">
+ <div><h3 style="font-size:12px">Resultado de la legalización</h3><table>
+ <tr><td>Valor del anticipo</td><td><b>${money(a.valor)}</b></td></tr>
+ <tr><td>Presentado en SALT</td><td><b>${money(presentado(a))}</b></td></tr>
+ <tr><td>Reconocido por contabilidad</td><td><b class="green">${money(reconocido(a))}</b></td></tr>
+ <tr><td>Devuelto / no reconocido</td><td><b class="red">${money(devuelto(a))}</b></td></tr>
+ <tr><td>Saldo pendiente del anticipo</td><td><b class="yellow">${money(saldo(a))}</b></td></tr>
+ </table></div>
+ <div><h3 style="font-size:12px">Estado</h3><p><span class="badge ${e.cls}">${e.text}</span></p>
+ ${L ? `<p class="sub">Vinculado a la legalización <b>${esc(L.codigo)}</b>, presentada el ${fmtFecha(L.fechaPresentado)}.</p>${L.motivo ? `<p class="sub"><b>Motivo del valor devuelto:</b> ${esc(L.motivo)}</p>` : ''}<button class="btn primary" data-codigo="${esc(a.codigo)}" onclick="openLegalizacionPara(this.dataset.codigo)">Actualizar legalización</button>`
+                    : `<p class="sub">Este anticipo aún no tiene una legalización registrada.</p><button class="btn primary" data-codigo="${esc(a.codigo)}" onclick="openLegalizacionPara(this.dataset.codigo)">+ Registrar legalización</button>`}
+ </div></div>`;
+
+            document.getElementById('ffac').innerHTML = L && L.facturas && L.facturas.length ?
+                `<table><thead><tr><th>Documento</th><th>Valor</th><th>Estado</th><th>Motivo</th></tr></thead><tbody>${L.facturas.map(f => {
+                    const cls = f.estado === 'aceptada' ? 'g' : f.estado === 'devuelta' ? 'r' : 'b';
+                    return `<tr><td>${esc(f.doc)}</td><td>${money(f.valor)}</td><td><span class="badge ${cls}">${esc(f.estado)}</span></td><td>${f.motivo ? esc(f.motivo) : '—'}</td></tr>`;
+                }).join('')}</tbody></table>` : `<div class="empty">Aún no hay facturas cargadas para este anticipo. Se cargan directamente en SALT.</div>`;
+
+            document.getElementById('farc').innerHTML = `<div class="files">${(a.archivos || []).map(f => `<div class="file"><div class="icon">${esc(f.icono)}</div><strong>${esc(f.nombre)}</strong><small>${esc(f.tipo)}</small><button class="btn" data-url="${esc(f.url || '')}" data-nombre="${esc(f.nombre)}" onclick="abrirArchivo(this.dataset.url,this.dataset.nombre)">Abrir</button></div>`).join('') || '<div class="empty">Sin archivos anexados todavía.</div>'}</div>`;
+
+            document.getElementById('fhis').innerHTML = `<div class="timeline">${eventosDe(a).map(ev => `<div class="event"><b>${esc(ev.tipo)}</b><p>${fmtFecha(ev.fecha)} · ${esc(ev.detalle)}</p></div>`).join('')}</div>`;
+
+            document.getElementById('frec').innerHTML = (L && L.reclamos && L.reclamos.length) ?
+                L.reclamos.map(r => `<p class="sub">Reclamo asociado: <b>${esc(r.codigo)}</b> · ${esc(r.factura)} · ${money(r.valor)} · <span class="badge ${r.estado === 'Abierto' ? 'r' : r.estado === 'Resuelto' ? 'g' : 'y'}">${esc(r.estado)}</span></p>`).join('')
+                : `<div class="empty">No hay reclamos asociados a este anticipo.</div>`;
+
+            showPage('ficha', document.querySelector('.nav button[data-page="anticipos"]'));
+        }
+
+        /* ---------- eventos / historial ---------- */
+        function eventosDe(a) {
+            const ev = [{ fecha: a.fecha, tipo: 'Anticipo registrado', detalle: `${a.codigo} · ${money(a.valor)}`, codigo: a.codigo }];
+            const L = a.legalizacion;
+            if (L) {
+                ev.push({ fecha: L.fechaPresentado, tipo: 'Legalización presentada', detalle: `${L.codigo} · ${money(L.presentado)}`, codigo: a.codigo });
+                if (L.fechaResultado) {
+                    if (L.estado === 'aprobada') ev.push({ fecha: L.fechaResultado, tipo: 'Legalización aprobada', detalle: `${money(L.reconocido)} reconocidos de ${money(a.valor)} anticipados`, codigo: a.codigo });
+                    else if (L.estado === 'parcial') ev.push({ fecha: L.fechaResultado, tipo: 'Aprobada parcialmente', detalle: `${money(L.reconocido)} reconocidos · ${money(L.devuelto)} devueltos · ${L.motivo}`, codigo: a.codigo });
+                    else if (L.estado === 'rechazada') ev.push({ fecha: L.fechaResultado, tipo: 'Legalización rechazada', detalle: `${money(L.devuelto)} devueltos · Motivo: ${L.motivo}`, codigo: a.codigo });
+                }
+                (L.reclamos || []).forEach(r => ev.push({ fecha: L.fechaResultado || L.fechaPresentado, tipo: 'Reclamo registrado', detalle: `${r.codigo} · ${r.factura} · ${money(r.valor)}`, codigo: a.codigo }));
+            }
+            return ev.sort((x, y) => y.fecha.localeCompare(x.fecha));
+        }
+        function renderHistorialGlobal() {
+            let todos = []; ANTICIPOS.forEach(a => todos = todos.concat(eventosDe(a)));
+            todos.sort((x, y) => y.fecha.localeCompare(x.fecha));
+            document.getElementById('histGlobal').innerHTML = todos.map(ev => `<div class="event"><b>${esc(ev.tipo)}</b><p>${fmtFecha(ev.fecha)} · <span class="pill">${esc(ev.codigo)}</span> ${esc(ev.detalle)}</p></div>`).join('');
+        }
+
+        /* ---------- avisos ---------- */
+        function renderAvisos() {
+            let items = [];
+            ANTICIPOS.forEach(a => {
+                const L = a.legalizacion;
+                if (!L) { items.push({ dot: 'b', t: `${a.codigo} sigue pendiente por legalizar`, d: `${money(a.valor)} todavía sin presentar en SALT.`, src: null }); return }
+                if (L.estado === 'revision') { items.push({ dot: 'b', t: `${L.codigo} en espera de respuesta`, d: `Cargada en SALT el ${fmtFecha(L.fechaPresentado)}. Anticipo ${a.codigo}.`, src: null }); return }
+                if (L.estado === 'aprobada') { items.push({ dot: 'g', t: `${L.codigo} aprobada con éxito`, d: `Se legalizaron ${money(L.reconocido)} de ${money(a.valor)} anticipados en ${a.codigo}.`, src: 'manual' }); return }
+                if (L.estado === 'parcial') { items.push({ dot: 'y', t: `${L.codigo} aprobada parcialmente`, d: `${money(L.reconocido)} reconocidos, ${money(L.devuelto)} devueltos · Motivo: ${L.motivo}.`, src: 'manual' }); return }
+                if (L.estado === 'rechazada') { items.push({ dot: 'r', t: `${L.codigo} fue rechazada`, d: `${money(L.devuelto)} devueltos · Motivo: ${L.motivo} · Anticipo ${a.codigo}.`, src: 'manual' }); return }
+            });
+            document.getElementById('avNoti').innerHTML = items.map(n => `<div class="notice"><i class="dot ${n.dot}"></i><div><strong>${esc(n.t)}</strong><p>${esc(n.d)}</p>${n.src ? `<span class="src">Origen: registro manual</span>` : ''}</div></div>`).join('') || '<div class="empty">No hay avisos.</div>';
+        }
+
+        /* ---------- archivos (página) ---------- */
+        function renderArchivos() {
+            let files = [];
+            ANTICIPOS.forEach(a => (a.archivos || []).forEach(f => files.push({ ...f, codigo: a.codigo }))); 
+            document.getElementById('archivosGrid').innerHTML = files.map(f => `<div class="file"><div class="icon">${esc(f.icono)}</div><strong>${esc(f.nombre)}</strong><small>${esc(f.codigo)}</small><button class="btn" data-url="${esc(f.url || '')}" data-nombre="${esc(f.nombre)}" onclick="abrirArchivo(this.dataset.url,this.dataset.nombre)">Abrir</button></div>`).join('') || '<div class="empty">Sin archivos todavía.</div>';
+        }
+
+        /* ---------- selects dinámicos de los modales ---------- */
+        function fillLegalizarSelect() {
+            document.getElementById('anticiposDisponibles').innerHTML = ANTICIPOS.map(a => `<option value="${esc(a.codigo)}">${esc(a.responsable)}</option>`).join('');
+            document.getElementById('lgAnticipo').value = '';
+            cargarLegalizacionManual();
+        }
+        function cargarLegalizacionManual() {
+            const codigo = document.getElementById('lgAnticipo').value.trim();
+            const a = ANTICIPOS.find(a => a.codigo === codigo);
+            const L = a?.legalizacion;
+            document.getElementById('lgCodigo').value = L?.codigo || '';
+            document.getElementById('lgCodigo').readOnly = !!L;
+            document.getElementById('lgFecha').value = L?.fechaPresentado || hoyLocal();
+            document.getElementById('lgPresentado').value = L?.presentado ?? '';
+            document.getElementById('lgEstado').value = L?.estado || 'revision';
+            document.getElementById('lgReconocido').value = L && L.estado !== 'revision' ? L.reconocido : '';
+            document.getElementById('lgMotivo').value = L?.motivo || 'soporte';
+            document.getElementById('lgFechaResultado').value = L?.fechaResultado || '';
+            document.getElementById('legalizarTitulo').textContent = L ? 'Actualizar legalización' : 'Registrar legalización';
+            toggleLegFields();
+        }
+        function fillArchivoSelect() {
+            document.getElementById('faAnticipo').innerHTML = ANTICIPOS.map(a => `<option value="${a.id}">${esc(a.codigo)}${a.legalizacion ? ' · ' + esc(a.legalizacion.codigo) : ''}</option>`).join('');
+        }
+        function toggleLegFields() {
+            const v = document.getElementById('lgEstado').value;
+            document.getElementById('lgResultadoWrap').style.display = v === 'revision' ? 'none' : 'block';
+            document.getElementById('lgReconWrap').style.display = v === 'revision' ? 'none' : 'block';
+            document.getElementById('lgMotivoWrap').style.display = (v === 'parcial' || v === 'rechazada') ? 'block' : 'none';
+        }
+
+        /* ---------- guardar en el backend ---------- */
+        function guardarAnticipo() {
+            if (document.getElementById('naGuardar').disabled) return;
+            const codigo = document.getElementById('naCodigo').value.trim();
+            const valor = document.getElementById('naValor').value;
+            const responsable = document.getElementById('naResponsable').value;
+            if (!codigo || !responsable || !document.getElementById('naFecha').value) { toast('Completa el código, la fecha y el responsable'); return; }
+            if (!valor || !Number.isFinite(Number(valor)) || Number(valor) <= 0 || !document.getElementById('naValor').checkValidity()) { toast('Ingresa un valor mayor que cero, con máximo dos decimales'); return; }
+            const fd = new FormData();
+            fd.append('codigo', codigo);
+            fd.append('fecha', document.getElementById('naFecha').value);
+            fd.append('empleado', responsable);
+            fd.append('valor', valor);
+            fd.append('concepto', document.getElementById('naConcepto').value);
+            fd.append('proyecto', document.getElementById('naProyecto').value);
+            const file = document.getElementById('naArchivo').files[0];
+            if (file) fd.append('soporte', file);
+            setBusy('naGuardar', true);
+            postForm('{% url "crear_anticipo" %}', fd)
+                .then(() => {
+                    closeModal('nuevo');
+                    toast(`Anticipo ${codigo} guardado por ${money(Number(valor))}`);
+                    ['naCodigo', 'naConcepto', 'naValor', 'naArchivo', 'naProyecto'].forEach(id => document.getElementById(id).value = '');
+                    return cargarAnticipos();
+                })
+                .catch(err => toast(err.message))
+                .finally(() => setBusy('naGuardar', false));
+        }
+
+        function guardarLegalizacion() {
+            if (document.getElementById('lgGuardar').disabled) return;
+            const antCodigo = document.getElementById('lgAnticipo').value.trim();
+            const codigo = document.getElementById('lgCodigo').value.trim();
+            const presentadoV = document.getElementById('lgPresentado').value;
+            const estado = document.getElementById('lgEstado').value;
+            const reconInput = document.getElementById('lgReconocido').value.trim();
+            if (!ANTICIPOS.some(a => a.codigo === antCodigo)) { toast('Escribe el código de un anticipo registrado'); return; }
+            if (!codigo || !document.getElementById('lgFecha').value || !presentadoV || Number(presentadoV) <= 0 || !document.getElementById('lgPresentado').checkValidity()) { toast('Completa el código, la fecha y un valor presentado válido'); return; }
+
+            let reconocidoV = '';
+            if (estado !== 'revision') {
+                if (estado === 'aprobada') {
+                    reconocidoV = reconInput || presentadoV;
+                } else if (estado === 'rechazada') {
+                    reconocidoV = reconInput || '0';
+                } else {
+                    if (!reconInput) { toast('Ingresa el valor reconocido por contabilidad'); return }
+                    reconocidoV = reconInput;
+                }
+            }
+
+            const fd = new FormData();
+            fd.append('anticipo', antCodigo);
+            fd.append('codigo', codigo);
+            fd.append('fecha_presentado', document.getElementById('lgFecha').value);
+            fd.append('fecha_resultado', estado === 'revision' ? '' : document.getElementById('lgFechaResultado').value);
+            fd.append('valor_presentado', presentadoV);
+            fd.append('estado', estado);
+            fd.append('valor_reconocido', reconocidoV);
+            fd.append('motivo_devolucion', (estado === 'parcial' || estado === 'rechazada') ? document.getElementById('lgMotivo').value : '');
+
+            setBusy('lgGuardar', true);
+            postForm('{% url "crear_legalizacion" %}', fd)
+                .then(() => {
+                    closeModal('legalizar');
+                    if (estado === 'revision') toast(`Legalización ${codigo} vinculada al anticipo ${antCodigo} · en espera de respuesta en SALT.`);
+                    else if (estado === 'aprobada') toast(`Legalización ${codigo} aprobada con éxito.`);
+                    else if (estado === 'parcial') toast(`Legalización ${codigo} aprobada parcialmente.`);
+                    else toast(`Legalización ${codigo} rechazada.`);
+                    return cargarAnticipos();
+                })
+                .catch(err => toast(err.message))
+                .finally(() => setBusy('lgGuardar', false));
+        }
+
+        function guardarArchivo() {
+            if (document.getElementById('faGuardar').disabled) return;
+            const file = document.getElementById('faArchivo').files[0];
+            const anticipoId = document.getElementById('faAnticipo').value;
+            if (!file) { toast('Selecciona un archivo'); return }
+
+            const fd = new FormData();
+            fd.append('anticipo', anticipoId);
+            fd.append('tipo', document.getElementById('faTipo').value);
+            fd.append('archivo', file);
+
+            setBusy('faGuardar', true);
+            postForm('{% url "subir_archivo" %}', fd)
+                .then(() => {
+                    closeModal('archivo');
+                    document.getElementById('faArchivo').value = '';
+                    toast('Archivo guardado correctamente');
+                    return cargarAnticipos();
+                })
+                .catch(err => toast(err.message))
+                .finally(() => setBusy('faGuardar', false));
+        }
+
+        /* ---------- render general ---------- */
+        function renderAll() { updatePeriod(); renderAnticiposTable(); renderAvisos(); renderHistorialGlobal(); renderArchivos(); if (fichaActual) renderFicha(fichaActual) }
+        cargarAnticipos();
+        cargarUsuarios();
+    </script>
+</body>
+
+</html>

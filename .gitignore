@@ -1,0 +1,36 @@
+# Entorno virtual
+venv/
+.venv/
+
+# Variables de entorno
+.env
+
+# Credenciales
+credentials/
+
+# Python
+__pycache__/
+*.pyc
+*.py[cod]
+
+# Base de datos SQLite
+db.sqlite3
+*.sqlite3
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+
+# Media
+media/
+
+# Estáticos recolectados
+staticfiles/
+
+# Artefactos de sesión / parches
+gmail-fix.patch
+session-*.md
+
+# Entorno
+.env.*
+!.env.example
